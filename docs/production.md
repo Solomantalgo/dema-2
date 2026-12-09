@@ -1,6 +1,6 @@
 # Dema production build and Make setup
 
-The Vite, React and TypeScript project retains its approved homepage. `/services/`, `/languages/`, `/about/`, `/contact/` and `/privacy/` are prerendered pages. `npm run build` writes HTML and assets to `dist/`. `npm start` serves those files and the same-origin enquiry endpoint with Node.
+The Vite, React and TypeScript project retains its approved homepage. `/services/`, `/languages/`, `/about/`, `/team/`, `/events/`, `/contact/` and `/privacy/` are prerendered pages. `npm run build` writes HTML and assets to `dist/`. `npm start` serves those files and the same-origin enquiry endpoint with Node.
 
 ## Local run
 

@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core'
 
 const browser = await chromium.launch({ executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: true })
-const routes = ['services', 'languages', 'about', 'contact', 'privacy']
+const routes = ['services', 'languages', 'about', 'team', 'events', 'contact', 'privacy']
 const widths = [1440, 1024, 768, 390, 320, 280]
 const issues = []
 const check = (condition, message) => { if (!condition) issues.push(message) }
@@ -17,16 +17,18 @@ try {
       check(await page.locator('h1').count() === 1, `${route} ${width}: expected one H1`)
       check(await page.locator('link[rel="canonical"]').getAttribute('href') === `https://demalanguages.com/${route}/`, `${route} ${width}: canonical`)
       check(await page.locator('#root').getAttribute('data-prerendered') === 'true', `${route} ${width}: prerender missing`)
-      for (const href of ['/', '/services/', '/languages/', '/about/', '/#events', '/contact/']) {
+      for (const href of ['/', '/services/', '/languages/', '/about/', '/team/', '/events/', '/contact/']) {
         check(await page.locator(`.nav-track a[href="${href}"]`).count() === 1, `${route} ${width}: missing direct navigation ${href}`)
       }
       const missingAnchors = await page.locator('a[href^="#"]').evaluateAll(links => links.filter(link => !document.querySelector(link.getAttribute('href'))).map(link => link.getAttribute('href')))
       check(missingAnchors.length === 0, `${route} ${width}: missing anchor targets ${missingAnchors.join(',')}`)
       await page.locator('img[loading="lazy"]').evaluateAll(images => images.forEach(image => { image.loading = 'eager' }))
       await page.waitForFunction(() => [...document.images].every(image => image.complete))
+      await page.waitForFunction(route => route === 'privacy' || document.querySelector(`.nav-track a[href="/${route}/"]`)?.classList.contains('is-active'), route)
+      await page.evaluate(() => document.fonts.ready)
       if (width === 1440 || width === 390 || width === 280) await page.screenshot({ path: `qa/production-${route}-${width}.png`, fullPage: true })
       const introAction = page.locator('.inner-intro-action')
-      if (route !== 'privacy') {
+      if (route !== 'privacy' && route !== 'team') {
         check(await introAction.count() === 1, `${route} ${width}: intro action missing`)
         const target = await introAction.getAttribute('href')
         await introAction.click()
@@ -43,6 +45,14 @@ try {
         check((await page.locator('.directory-results').innerText()).includes('Lusoga'), `${route} ${width}: Jinja search`)
         await page.getByRole('button', { name: 'Clear search' }).click()
         check((await page.locator('.directory-count').innerText()).includes('93'), `${route} ${width}: clear search`)
+      }
+      if (route === 'team') {
+        check(await page.locator('.team-page-hero-portraits figure').count() === 2, `${route} ${width}: approved portraits missing`)
+        check(!(await page.locator('.team-page-hero').innerText()).includes('Winnie'), `${route} ${width}: removed team member is visible`)
+      }
+      if (route === 'events') {
+        check(await page.locator('.events-page-card').count() === 3, `${route} ${width}: sample event entries missing`)
+        check((await page.locator('.events-page-note').innerText()).includes('Sample entries'), `${route} ${width}: sample notice missing`)
       }
       if (route === 'contact') {
         await page.locator('#quote-form button[type="submit"]').click()
@@ -74,6 +84,10 @@ try {
   await navPage.goto('http://127.0.0.1:5190/services/', { waitUntil: 'networkidle' })
   await navPage.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' }).click()
   check(new URL(navPage.url()).pathname === '/about/', 'main navigation did not open the About page')
+  await navPage.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Team' }).click()
+  check(new URL(navPage.url()).pathname === '/team/', 'main navigation did not open the Team page')
+  await navPage.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Events' }).click()
+  check(new URL(navPage.url()).pathname === '/events/', 'main navigation did not open the Events page')
   await navPage.close()
 } finally { await browser.close() }
 if (issues.length) { issues.forEach(issue => console.error(issue)); process.exitCode = 1 }

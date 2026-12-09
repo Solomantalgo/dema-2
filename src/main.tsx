@@ -23,7 +23,7 @@ import './contact-access.css'
 import './production.css'
 
 const route = window.location.pathname.replace(/\/+$/, '') || '/'
-const pages: Page[] = ['services', 'languages', 'about', 'contact', 'privacy']
+const pages: Page[] = ['services', 'languages', 'about', 'team', 'events', 'contact', 'privacy']
 const page = pages.find(item => route === `/${item}`)
 const content = <React.StrictMode>{page ? <ProductionSite page={page} /> : <App />}</React.StrictMode>
 const root = document.getElementById('root')!

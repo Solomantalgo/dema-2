@@ -9,7 +9,7 @@ const allowedOrigin = process.env.PUBLIC_ORIGIN
 const trustProxy = process.env.TRUST_PROXY === 'true'
 const attempts = new Map()
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' }
-const routeNames = new Set(['services', 'languages', 'about', 'contact', 'privacy'])
+const routeNames = new Set(['services', 'languages', 'about', 'team', 'events', 'contact', 'privacy'])
 const respond = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)) }
 const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max + 1) : ''
 

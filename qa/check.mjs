@@ -91,10 +91,10 @@ for (const width of [1440, 1024, 768, 390, 320, 280]) {
   const brokenImages = await page.evaluate(() => [...document.images].filter(img => !img.naturalWidth).map(img => img.src))
   check(brokenImages.length === 0, `${width}: broken images ${brokenImages.join(', ')}`)
   check(await page.locator('h1').count() === 1, `${width}: expected one H1`)
-  for (const href of ['/', '/services/', '/languages/', '/about/', '/#events', '/contact/']) {
+  for (const href of ['/', '/services/', '/languages/', '/about/', '/team/', '/events/', '/contact/']) {
     check(await page.locator(`.nav-track a[href="${href}"]`).count() === 1, `${width}: missing header link ${href}`)
   }
-  if (width > 780) check(await page.locator('.nav-quote').isVisible(), `${width}: desktop quote action is hidden`)
+  if (width > 1100) check(await page.locator('.nav-quote').isVisible(), `${width}: desktop quote action is hidden`)
   check(await page.locator('.directory-count').innerText() === 'Showing 3 of 93 listed districts / places', `${width}: initial directory count`)
   check(JSON.stringify(await page.locator('.directory-sequence').allTextContents()) === JSON.stringify(['01', '02', '03']), `${width}: initial card sequence changed`)
   const cardLayout = await page.locator('.directory-row').evaluateAll(cards => {

@@ -46,7 +46,7 @@ export function Header({ inner = false }: { inner?: boolean }) {
     onHash()
     return () => { window.removeEventListener('keydown', close); window.removeEventListener('scroll', onScroll); window.removeEventListener('hashchange', onHash) }
   }, [inner])
-  const nav = [['Home', '/'], ['Services', '/services/'], ['Languages', '/languages/'], ['About', '/about/'], ['Events', '/#events'], ['Contact', '/contact/']]
+  const nav = [['Home', '/'], ['Services', '/services/'], ['Languages', '/languages/'], ['About', '/about/'], ['Team', '/team/'], ['Events', '/events/'], ['Contact', '/contact/']]
   return <header className={scrolled ? 'site-header is-scrolled' : 'site-header'}><div className="container header-inner"><Brand header inner={inner} /><button className="menu-toggle" type="button" aria-expanded={open} aria-controls="main-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button><nav id="main-nav" className={open ? 'nav is-open' : 'nav'} aria-label="Main navigation"><div className="nav-track">{nav.map(([label, href]) => <a key={href} className={active === href ? 'is-active' : undefined} aria-current={active === href ? 'page' : undefined} href={href} onClick={() => setOpen(false)}>{label}</a>)}</div><a className="nav-quote" href="/contact/#quote-form" onClick={() => setOpen(false)}>Request a Quote <ArrowRight size={16} /></a></nav></div></header>
 }
 
