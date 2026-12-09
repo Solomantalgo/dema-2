@@ -1,5 +1,5 @@
 import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@fontsource/dm-sans/latin-400.css'
 import '@fontsource/dm-sans/latin-500.css'
 import '@fontsource/dm-sans/latin-600.css'
@@ -8,6 +8,7 @@ import '@fontsource/dm-sans/latin-800.css'
 import '@fontsource/manrope/latin-700.css'
 import '@fontsource/manrope/latin-800.css'
 import App from './App'
+import ProductionSite, { type Page } from './ProductionPages'
 import './styles.css'
 import './polish.css'
 import './conversation-lens.css'
@@ -19,7 +20,12 @@ import './directory-editorial.css'
 import './client-cards-mobile.css'
 import './events.css'
 import './contact-access.css'
+import './production.css'
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><App /></React.StrictMode>,
-)
+const route = window.location.pathname.replace(/\/+$/, '') || '/'
+const pages: Page[] = ['services', 'languages', 'about', 'contact', 'privacy']
+const page = pages.find(item => route === `/${item}`)
+const content = <React.StrictMode>{page ? <ProductionSite page={page} /> : <App />}</React.StrictMode>
+const root = document.getElementById('root')!
+if (root.hasChildNodes() && root.dataset.prerendered === 'true') hydrateRoot(root, content)
+else createRoot(root).render(content)

@@ -4,7 +4,7 @@ import Events from './Events'
 import LanguageDirectory from './LanguageDirectory'
 
 const asset = (name: string, size = 1440) => `/assets/${name}-${size}.webp`
-const quote = 'mailto:info@demalanguages.com?subject=Language%20services%20quote%20request'
+const quote = '/contact/#quote-form'
 
 type Choice = 'Document' | 'Live Event' | 'Recording' | 'Website'
 const finder: Record<Choice, { service: string; title: string; description: string }> = {
@@ -24,29 +24,30 @@ const services: { name: string; copy: string; choice?: Choice }[] = [
 ]
 
 function Picture({ name, alt, className = '', eager = false }: { name: string; alt: string; className?: string; eager?: boolean }) {
-  return <img className={className} src={asset(name, name === 'winnie' ? 720 : 1440)} srcSet={name === 'winnie' ? undefined : `${asset(name, 720)} 720w, ${asset(name, 1440)} 1440w`} sizes="(max-width: 700px) 100vw, 50vw" alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} />
+  return <img className={className} src={asset(name)} srcSet={`${asset(name, 720)} 720w, ${asset(name, 1440)} 1440w`} sizes="(max-width: 700px) 100vw, 50vw" alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} />
 }
 
-function Brand({ header = false }: { header?: boolean }) {
-  return <a className={header ? 'brand brand-header brand-lockup' : 'brand brand-lockup'} href="#top" aria-label="Dema Language Solutions, home"><span className="brand-mark"><img src="/assets/dema-mark.png" alt="" width="150" height="119" /></span><span className="brand-wordmark">Dema Language Solutions</span></a>
+function Brand({ header = false, inner = false }: { header?: boolean; inner?: boolean }) {
+  return <a className={header ? 'brand brand-header brand-lockup' : 'brand brand-lockup'} href={inner ? '/' : '#top'} aria-label="Dema Language Solutions, home"><span className="brand-mark"><img src={header ? '/assets/logo.png' : '/assets/dema-mark.png'} alt="" width="150" height="119" /></span><span className="brand-wordmark">{header ? <><span>Language</span><span>Solutions</span></> : 'Dema Language Solutions'}</span></a>
 }
 
-function Header() {
+export function Header({ inner = false }: { inner?: boolean }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [active, setActive] = useState(() => window.location.hash || '#top')
+  const [active, setActive] = useState('')
   useEffect(() => {
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
     const onScroll = () => setScrolled(window.scrollY > 12)
-    const onHash = () => setActive(window.location.hash || '#top')
+    const onHash = () => setActive(window.location.hash === '#events' ? '/#events' : window.location.pathname === '/' ? '/' : `/${window.location.pathname.split('/')[1]}/`)
     window.addEventListener('keydown', close)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('hashchange', onHash)
     onScroll()
+    onHash()
     return () => { window.removeEventListener('keydown', close); window.removeEventListener('scroll', onScroll); window.removeEventListener('hashchange', onHash) }
-  }, [])
-  const nav = [['Home', '#top'], ['Services', '#services'], ['Languages', '#languages'], ['About', '#team'], ['Events', '#events'], ['Contact', '#contact']]
-  return <header className={scrolled ? 'site-header is-scrolled' : 'site-header'}><div className="container header-inner"><Brand header /><button className="menu-toggle" type="button" aria-expanded={open} aria-controls="main-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button><nav id="main-nav" className={open ? 'nav is-open' : 'nav'} aria-label="Main navigation"><div className="nav-track">{nav.map(([label, href]) => <a key={href} className={active === href ? 'is-active' : undefined} aria-current={active === href ? 'page' : undefined} href={href} onClick={() => setOpen(false)}>{label}</a>)}</div><a className="nav-quote" href="#contact" onClick={() => setOpen(false)}>Request a Quote <ArrowRight size={16} /></a></nav></div></header>
+  }, [inner])
+  const nav = [['Home', '/'], ['Services', '/services/'], ['Languages', '/languages/'], ['About', '/about/'], ['Events', '/#events'], ['Contact', '/contact/']]
+  return <header className={scrolled ? 'site-header is-scrolled' : 'site-header'}><div className="container header-inner"><Brand header inner={inner} /><button className="menu-toggle" type="button" aria-expanded={open} aria-controls="main-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button><nav id="main-nav" className={open ? 'nav is-open' : 'nav'} aria-label="Main navigation"><div className="nav-track">{nav.map(([label, href]) => <a key={href} className={active === href ? 'is-active' : undefined} aria-current={active === href ? 'page' : undefined} href={href} onClick={() => setOpen(false)}>{label}</a>)}</div><a className="nav-quote" href="/contact/#quote-form" onClick={() => setOpen(false)}>Request a Quote <ArrowRight size={16} /></a></nav></div></header>
 }
 
 function SectionIntro({ eyebrow, title, copy, center = false }: { eyebrow: string; title: string; copy?: string; center?: boolean }) {
@@ -80,12 +81,12 @@ function Approach() {
 }
 
 function Team() {
-  const members = [{ name: 'Dr. Deo Kawalya', image: 'kawalya', alt: 'Portrait of Dr. Deo Kawalya' }, { name: 'Dr. Medadi Ssentanda', image: 'medadi', alt: 'Portrait of Dr. Medadi Ssentanda' }]
+  const members = [{ name: 'Dr. Kawalya Deo', image: 'kawalya', alt: 'Portrait of Dr. Kawalya Deo' }, { name: 'Dr. Medadi Ssentanda', image: 'medadi', alt: 'Portrait of Dr. Medadi Ssentanda' }]
   return <section id="team" className="section team-section"><div className="container"><div className="team-heading"><SectionIntro eyebrow="Our team" title="People who know the power of language" copy="Meet the people behind Dema Language Solutions." /></div><div className="team-grid">{members.map(member => <article className="team-card" key={member.name}><div className="portrait"><Picture name={member.image} alt={member.alt} /></div><div className="team-card-body"><h3>{member.name}</h3></div></article>)}</div></div></section>
 }
 
 type Client = { name: string; logo?: string; sector?: string }
-const rawLogo = (name: string) => `https://raw.githubusercontent.com/Solomantalgo/dema-2/main/LOGOS-DEMA/${name}`
+const rawLogo = (name: string) => `/assets/clients/${name}`
 const clients: Client[] = [
   { name: 'AFAAS', logo: rawLogo('AFAAS.png'), sector: 'Agricultural advisory' },
   { name: 'Penal Reform International', logo: rawLogo('PENAL%20REFORM%20INTERNATIONAL-Photoroom.png'), sector: 'Justice reform' },
@@ -108,7 +109,7 @@ function Footer() {
   return <footer className="footer"><div className="container footer-grid"><div className="footer-about"><Brand /><p>Translation and interpretation that help communities and organisations communicate clearly in Uganda.</p><nav className="footer-social" aria-label="Dema on social media"><a href="https://www.facebook.com/profile.php?id=100067927387260" target="_blank" rel="noopener noreferrer" aria-label="Dema on Facebook"><Facebook size={18} aria-hidden="true" /></a><a href="https://x.com/dema_solutions" target="_blank" rel="noopener noreferrer" aria-label="Dema on X (Twitter)"><Twitter size={18} aria-hidden="true" /></a><a href="https://www.linkedin.com/in/dema-langauge-solutions-22447427b" target="_blank" rel="noopener noreferrer" aria-label="Dema on LinkedIn"><Linkedin size={18} aria-hidden="true" /></a><a href="mailto:info@demalanguages.com" aria-label="Email Dema"><Mail size={18} aria-hidden="true" /></a></nav></div><div><h3>Explore</h3><a href="#services">Services</a><a href="#find-service">Find a service</a><a href="#languages">Languages</a><a href="#approach">Our approach</a></div><div><h3>About</h3><a href="#team">Our team</a><a href="#events">Events</a><a href="#clients">Our clients</a><a href="#contact">Contact</a></div><div><h3>Get in touch</h3><a href="mailto:info@demalanguages.com"><Mail size={16} /> info@demalanguages.com</a><a href="tel:+256782374210"><Phone size={16} /> 0782 374 210</a><a href="tel:+256702442470"><Phone size={16} /> 0702 442 470</a><span className="footer-location"><MapPin size={16} /> Sir Apollo Kaggwa Road, opposite Stabex</span></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Dema Language Solutions. All rights reserved.</span><a href="#top">Back to top <ChevronDown size={14} /></a></div></footer>
 }
 
-function FloatingContact() {
+export function FloatingContact() {
   const [open, setOpen] = useState(false)
   const [nearFooter, setNearFooter] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -161,5 +162,5 @@ function FloatingContact() {
 
 export default function App() {
   const [choice, setChoice] = useState<Choice>('Document')
-  return <><a className="skip-link" href="#main">Skip to content</a><Header /><main id="main"><Hero onPick={setChoice} /><Services onPick={setChoice} /><ServiceFinder choice={choice} setChoice={setChoice} /><LanguagesSection /><Approach /><Team /><Events /><Clients /><Contact /></main><Footer /><FloatingContact /></>
+  return <><a className="skip-link" href="#main">Skip to content</a><Header /><main id="main"><Hero onPick={setChoice} /><Services onPick={setChoice} /><ServiceFinder choice={choice} setChoice={setChoice} /><LanguagesSection /><Approach /><Team /><Events /><Clients /><Contact /></main><nav className="container site-paths" aria-label="Explore more about Dema"><a href="/services/">Explore our services <ArrowRight size={17} /></a><a href="/languages/">Language directory <ArrowRight size={17} /></a><a href="/about/">About Dema <ArrowRight size={17} /></a><a href="/contact/">Send an enquiry <ArrowRight size={17} /></a><a href="/privacy/">Privacy notice <ArrowRight size={17} /></a></nav><Footer /><FloatingContact /></>
 }

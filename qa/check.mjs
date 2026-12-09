@@ -3,8 +3,10 @@ import { chromium } from 'playwright-core'
 
 const { entries } = JSON.parse(readFileSync(new URL('../data/dema-district-languages.json', import.meta.url), 'utf8'))
 const languageLabels = [...new Set(entries.flatMap(entry => entry.languages))]
-const browser = await chromium.connectOverCDP(process.env.CDP_URL ?? 'http://127.0.0.1:9229')
-const context = browser.contexts()[0]
+const browser = process.env.CDP_URL
+  ? await chromium.connectOverCDP(process.env.CDP_URL)
+  : await chromium.launch({ executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: true })
+const context = browser.contexts()[0] ?? await browser.newContext()
 const baseUrl = process.env.DEMA_URL ?? 'http://127.0.0.1:5190/'
 const issues = []
 const check = (condition, message) => { if (!condition) issues.push(message) }
@@ -47,7 +49,7 @@ for (const width of [1440, 1024, 768, 390, 320, 280]) {
   check(await brand.getAttribute('href') === '#top', `${width}: header brand destination changed`)
   check(await brand.getAttribute('aria-label') === 'Dema Language Solutions, home', `${width}: header brand accessible name changed`)
   check(await brand.locator('img').getAttribute('src') === '/assets/logo.png', `${width}: header uses a different logo`)
-  check(await brand.locator('.brand-wordmark').innerText() === 'Language\nSolutions', `${width}: header wordmark is not two lines`)
+  check(JSON.stringify(await brand.locator('.brand-wordmark span').allTextContents()) === JSON.stringify(['Language', 'Solutions']), `${width}: header wordmark is not two lines`)
   check(await page.locator('.footer .brand-header').count() === 0, `${width}: footer brand was changed to the header tab`)
   const brandLayout = await page.evaluate(() => {
     const brand = document.querySelector('.brand-header')
@@ -89,7 +91,7 @@ for (const width of [1440, 1024, 768, 390, 320, 280]) {
   const brokenImages = await page.evaluate(() => [...document.images].filter(img => !img.naturalWidth).map(img => img.src))
   check(brokenImages.length === 0, `${width}: broken images ${brokenImages.join(', ')}`)
   check(await page.locator('h1').count() === 1, `${width}: expected one H1`)
-  for (const href of ['#top', '#services', '#languages', '#team', '#contact']) {
+  for (const href of ['/', '/services/', '/languages/', '/about/', '/#events', '/contact/']) {
     check(await page.locator(`.nav-track a[href="${href}"]`).count() === 1, `${width}: missing header link ${href}`)
   }
   if (width > 780) check(await page.locator('.nav-quote').isVisible(), `${width}: desktop quote action is hidden`)
@@ -173,7 +175,8 @@ for (const width of [1440, 1024, 768, 390, 320, 280]) {
     await menu.click()
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Languages' }).click()
     check(await menu.getAttribute('aria-expanded') === 'false', 'menu did not close on navigation')
-    check(new URL(page.url()).hash === '#languages', 'Languages anchor did not navigate')
+    check(new URL(page.url()).pathname === '/languages/', 'Languages page did not open')
+    await page.goto(baseUrl, { waitUntil: 'networkidle' })
   }
   for (const [choice, result] of [
     ['Document', 'Translation for documents'],
@@ -275,7 +278,7 @@ await page.keyboard.press('Shift+Tab')
 check(await languageFilter.evaluate(el => document.activeElement === el && getComputedStyle(el).outlineStyle !== 'none'), 'directory filter focus is not visible')
 await checkOverflow(page, '390 expanded directory')
 const links = await page.locator('a[href^="mailto:"],a[href^="tel:"]').evaluateAll(els => els.map(el => el.getAttribute('href')))
-check(links.some(link => link?.startsWith('mailto:info@demalanguages.com?subject=')), 'quote mailto missing')
+check(await page.locator('a[href="/contact/#quote-form"]').count() > 0, 'quote form link missing')
 check(links.includes('tel:+256702442470'), 'phone link missing')
 await page.close()
 await browser.close()

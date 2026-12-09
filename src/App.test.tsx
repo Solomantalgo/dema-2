@@ -38,7 +38,8 @@ describe('homepage interactions', () => {
     const anchors = [...container.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
     for (const anchor of anchors) expect(container.querySelector(anchor.getAttribute('href')!)).not.toBeNull()
     expect(container.querySelector('a[href="tel:+256702442470"]')).not.toBeNull()
-    expect(container.querySelector('a[href^="mailto:info@demalanguages.com?subject="]')).not.toBeNull()
+    expect(container.querySelector('a[href="/contact/#quote-form"]')).not.toBeNull()
+    expect(container.querySelector('a[href="mailto:info@demalanguages.com"]')).not.toBeNull()
     expect(container.querySelectorAll('h1')).toHaveLength(1)
   })
 
@@ -74,7 +75,7 @@ describe('homepage interactions', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(open.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(open)
-    fireEvent.click(screen.getByRole('navigation', { name: 'Main navigation' }).querySelector('a[href="#languages"]')!)
+    fireEvent.click(screen.getByRole('navigation', { name: 'Main navigation' }).querySelector('a[href="/languages/"]')!)
     expect(open.getAttribute('aria-expanded')).toBe('false')
   })
 })

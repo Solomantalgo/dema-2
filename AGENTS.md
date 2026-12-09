@@ -1,16 +1,15 @@
-# Dema Language Solutions — homepage demo brief
+# Dema Language Solutions — production website brief
 
-This file is the standing source of truth for the Dema homepage demo and later approved changes. Read it before editing the site. The latest direct user request takes precedence over this file; update this file when an approved design or content decision changes so the next agent can work from one current brief.
+This file is the standing source of truth for the Dema website and its approved design history. Read it before editing the site. The latest direct user request takes precedence over this file; update this file when an approved design or content decision changes so the next agent can work from one current brief. Sections 1 and 19 govern the production expansion; older homepage-only and demo restrictions elsewhere are historical where they conflict.
 
 ## 1. Goal and scope
 
-Build a polished, responsive **homepage only** for Dema Language Solutions. The purpose is a client demo that shows a compelling design direction and a credible path to requesting language services. Quality of the homepage matters more than the number of pages.
+Complete a polished, responsive **production website** for Dema Language Solutions, extending the approved React homepage. The site must explain the real services, help visitors find the right service or language information, and deliver genuine enquiries to Dema.
 
-- Do not create separate routed pages yet. The header and footer navigation must use anchors to real homepage sections.
-- Do not show dead buttons or pretend that a backend form submitted a request. The primary quote action should lead to the contact section; email and phone actions should use working `mailto:` and `tel:` links.
-- Implement the full homepage represented by the eight section references, with enough polish to present to the client.
-- Use **Vite + React + TypeScript** for this new project. Build reusable React components for the homepage sections and interactions. Use plain CSS with custom properties for the visual system; add a small focused dependency only when it clearly improves the result. Keep the implementation easy to extend into a full site later.
-- Do not deploy, publish, or build additional pages unless the user asks.
+- Preserve the approved homepage and add focused Services, Languages, About, and Contact / Request a Quote routes. Keep all existing homepage section anchors functional.
+- Make the quote form deliver enquiries through Make using the production rules in section 19. Never display a success state merely because a browser request was queued; confirm the workflow's outcome. Keep working `mailto:`, `tel:`, and WhatsApp alternatives.
+- Use the existing **Vite + React + TypeScript** project and its plain CSS visual system. Build reusable page components and sensible route handling. Provide crawlable page content and metadata.
+- Do not deploy or replace the live site until the build, end-to-end enquiry delivery, content review, and owner approval are complete.
 
 ## 2. Business and audience
 
@@ -88,7 +87,7 @@ Build in this order. The quoted copy is the working content; adjust minor wordin
 
 ### 01 — Header and hero (`#top`)
 
-- Header: supplied logo plus “Language Solutions” live text if needed; anchors Home, Services, Languages, About, Contact. On mobile use a compact accessible menu. Use a subtle sticky header only if it does not cover anchored headings. Section 17 controls the header brand lockup and bottom-edge treatment; preserve the other approved navbar behavior.
+- Header: supplied logo plus “Language Solutions” live text if needed; main navigation opens the direct Home, Services, Languages, About, and Contact pages. Events still goes to the homepage Events section because it has no separate page. On mobile use a compact accessible menu. Use a subtle sticky header only if it does not cover anchored headings. Section 17 controls the header brand lockup and bottom-edge treatment; preserve the other approved navbar behavior. Homepage section anchors elsewhere remain functional.
 - H1: **Every word opens a connection.**
 - Subcopy: **Professional translation, interpretation and localization for people and organisations across Uganda.**
 - Primary action: **Request a Quote** → `#contact`.
@@ -132,8 +131,8 @@ Build in this order. The quoted copy is the working content; adjust minor wordin
 ### 06 — Team (`#team`)
 
 - Heading **People who know the power of language**.
-- Use the three real supplied portraits and exact names in the asset table. Do not use the silhouette placeholders from the concept image in the finished demo.
-- Use “Administrative Assistant” for Ms. Winnie Nakatuddde only if retaining the current public-site wording. Do not invent titles or biographies for the others.
+- Display only the supplied portraits of Dr. Kawalya Deo and Dr. Medadi Ssentanda. The owner requested removal of Ms. Winnie Nakatuddde from the website on 2026-12-09. Retain her supplied source image in the asset library; do not render her name, portrait, or role on any page.
+- Do not invent titles or biographies for the displayed team members.
 - This is an on-page section. Any “Meet the team” link should anchor here rather than route to a missing page.
 
 ### 07 — Clients (`#clients`)
@@ -306,3 +305,33 @@ The user supplied and approved the social profile destinations and WhatsApp acti
 - Floating action button: use the selected reference `plan/contact-access-iteration/options/01-round-button-card.png` as a visual guide. Build a discreet circular red message button near the lower right. Activation opens a compact white card titled **How can we help?** with **WhatsApp**, **Email**, and **Call** actions. Keep the panel within the viewport, avoid obscuring the contact CTA/footer, and support 280–390 px mobile widths.
 - The FAB must be a real button with `aria-expanded`, `aria-controls`, a descriptive accessible name, clear focus, and keyboard operation. Allow Escape to close the panel, close it on outside click if practical, avoid trapping focus, and respect reduced motion. Do not simulate sending or use dead controls.
 - Verify all destinations, open/close and keyboard behavior, mobile menu interaction, viewport overflow, and overlap with sticky navigation/footer at 1440, 1024, 768, 390, 320, and 280 px. Capture open/closed FAB screenshots on desktop and mobile plus updated full-page screenshots. Do not deploy.
+
+## 19. Approved production expansion — 2026-12-07
+
+The owner has confirmed this project is now a full business website, not a homepage demo. This section supersedes earlier homepage-only instructions. Continue from the current React code and preserve the approved homepage visuals and interactions unless a shared navigation, accessibility, or responsive change is necessary.
+
+### Site structure and content
+
+- Add clear Services, Languages, About, and Contact / Request a Quote routes. Services should explain the six existing services with factual, buyer-oriented detail and a path to an enquiry. Reuse the existing service finder and searchable 93-place / 42-language directory; a directory entry does not prove that a particular service is available there. Keep homepage anchors working and provide meaningful navigation between pages.
+- Use <https://demalanguages.com/> to recover useful factual service, team, and client information. The owner confirms the current project's trust material and contact details as correct; preserve them even where the older public site differs. Do not substitute the older site's phone numbers or address. The current project uses `info@demalanguages.com`, `+256 782 374 210`, `+256 702 442 470`, and `Sir Apollo Kaggwa Road, opposite Stabex`.
+- Retain the existing sample Events section as the owner-approved placeholder, including its visible sample note. For any *new* detail not supplied or verified, put a `TODO: placeholder — replace with owner-approved ...` comment beside the source value; do not show a placeholder warning on the site. Do not invent certifications, numerical claims, turnaround guarantees, testimonials, or outcomes. Avoid making specific new claims if a neutral factual description will do.
+- Keep the supplied logo, team portraits, generated illustrative-photo distinction, Kampala credit, and approved client marks. Add a privacy notice for enquiry data. Do not create translated page versions unless Dema can provide and maintain approved translations.
+
+### Make-powered enquiries
+
+- Build a real, accessible enquiry form with the minimum useful fields: name, reply email or phone, service, source language, target language, project description, and timing; adapt relevant fields for interpretation, transcription, localization, or teaching. Provide client-side and server-side validation, pending/success/error states, duplicate-submit prevention, and an email/phone fallback.
+- Use **Make** as the delivery workflow. Do not put a Make webhook URL, API key, or other secret in the Vite client bundle or Git. Submit from the browser to a same-origin server endpoint that validates and rate-limits requests and forwards them to a Make webhook held in server-side environment configuration. Add bot protection appropriate to the chosen host. Keep personal data out of logs and analytics.
+- Configure the Make scenario to send the enquiry to `info@demalanguages.com` and return an explicit success response **after** the send step. Make's default `200 Accepted` can mean only that a webhook was queued; the site must not treat that as proof of delivery. Handle timeouts and failed sends with a clear retry/fallback path. Test with an actual enquiry and verify inbox receipt before calling delivery complete. Do not accept document uploads until secure storage, access, retention, and deletion are agreed.
+- The owner must provide or create a Make account/scenario and a deployment environment for the server endpoint. Keep these integration values as environment variables. Prepare code and setup instructions without fabricating credentials. Do not claim the enquiry pipeline works end-to-end until it has been connected and tested.
+
+### Production quality and launch
+
+- Use crawlable, descriptive URLs, distinct titles/descriptions, sitemap and canonical URLs, and redirects for any replaced public URLs. Provide an owner-reviewable privacy notice reflecting the actual enquiry data flow and service providers. Assess Uganda PDPO obligations with the owner; do not assert certification or legal compliance without review.
+- Test routes, anchors, finder, directory search, menus, contact actions, form states, keyboard and screen-reader basics, reduced motion, and horizontal overflow at 1440, 1024, 768, 390, 320, and 280 px. Run production build and browser QA; capture and inspect final desktop/mobile screenshots. Check responsive page content and image loading, including client logos that currently depend on GitHub raw URLs.
+- Document the content swap points, environment setup, Make scenario, deployment and rollback steps in a concise handoff. Production launch requires owner approval after content and end-to-end delivery checks. No deployment is authorized by this section alone.
+
+### Current implementation state
+
+- The production routes are implemented in `src/ProductionPages.tsx` and prerendered by `scripts/prerender.mjs`. The same-origin Node server and Make proxy are in `server/index.mjs`; setup is in `docs/production.md`. The form is in `src/EnquiryForm.tsx`. The Make account, webhook, and real inbox-delivery test are pending owner setup; never describe that part as complete until verified.
+- The existing homepage remains the design baseline. Its team section and the About page show only Dr. Kawalya Deo and Dr. Medadi Ssentanda, following the owner's 2026-12-09 removal request for Ms. Winnie Nakatuddde. Main navigation uses direct page routes for Services, Languages, About, and Contact; Events links to `/#events` until a dedicated Events page is approved. Homepage section anchors remain available through its content and footer. Client logos are self-hosted in `public/assets/clients/` instead of fetched from GitHub raw URLs. On narrow inner pages the floating contact button is hidden to avoid covering copy; direct contact actions and the header quote route remain available.
+- Production and homepage browser checks use `qa/production-browser-check.mjs` and `qa/check.mjs`; the proxy test uses `qa/production-api-check.mjs`. Keep screenshots current after any further visual change.

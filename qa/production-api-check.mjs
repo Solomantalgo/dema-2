@@ -1,0 +1,42 @@
+import { createServer } from 'node:http'
+import { spawn } from 'node:child_process'
+
+let delivered = false
+const mock = createServer(async (req, res) => {
+  let body = ''
+  for await (const chunk of req) body += chunk
+  const payload = JSON.parse(body)
+  if (payload.destination !== 'info@demalanguages.com' || payload.service !== 'Translation') throw new Error('Forwarded enquiry lost fields')
+  res.writeHead(200, { 'Content-Type': 'application/json' })
+  res.end(JSON.stringify(delivered ? { delivered: true } : { accepted: true }))
+})
+await new Promise(resolve => mock.listen(0, '127.0.0.1', resolve))
+const mockPort = mock.address().port
+const port = 5319
+const child = spawn(process.execPath, ['server/index.mjs'], {
+  cwd: new URL('..', import.meta.url),
+  env: { ...process.env, PORT: String(port), NODE_ENV: 'test', PUBLIC_ORIGIN: `http://127.0.0.1:${port}`, MAKE_WEBHOOK_URL: `http://127.0.0.1:${mockPort}/hook` },
+  stdio: ['ignore', 'pipe', 'pipe'],
+})
+const base = `http://127.0.0.1:${port}`
+try {
+  for (let i = 0; i < 50; i++) {
+    try { const r = await fetch(base); if (r.ok) break } catch { /* waiting for server */ }
+    await new Promise(resolve => setTimeout(resolve, 100))
+  }
+  const form = { name: 'QA Visitor', email: 'qa@example.test', phone: '', service: 'Translation', sourceLanguage: 'English', targetLanguage: 'Luganda', details: 'A short public information document for community readers.', startedAt: Date.now() - 5000, website: '' }
+  const submit = data => fetch(`${base}/api/enquiry`, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+  const invalid = await submit({ ...form, email: '', phone: '' })
+  if (invalid.status !== 400) throw new Error(`Expected validation 400, got ${invalid.status}`)
+  const queued = await submit(form)
+  if (queued.status !== 502) throw new Error(`Queued webhook was incorrectly accepted: ${queued.status}`)
+  delivered = true
+  const success = await submit(form)
+  if (success.status !== 200 || (await success.json()).delivered !== true) throw new Error(`Explicit delivery failed: ${success.status}`)
+  const foreign = await fetch(`${base}/api/enquiry`, { method: 'POST', headers: { Origin: 'https://foreign.example', 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
+  if (foreign.status !== 403) throw new Error(`Foreign origin was accepted: ${foreign.status}`)
+  console.log('Production API: validation, queued response rejection, explicit delivery and origin checks passed.')
+} finally {
+  child.kill()
+  mock.close()
+}
