@@ -24,7 +24,14 @@ try {
       check(missingAnchors.length === 0, `${route} ${width}: missing anchor targets ${missingAnchors.join(',')}`)
       await page.locator('img[loading="lazy"]').evaluateAll(images => images.forEach(image => { image.loading = 'eager' }))
       await page.waitForFunction(() => [...document.images].every(image => image.complete))
-      if (width === 1440 || width === 390) await page.screenshot({ path: `qa/production-${route}-${width}.png`, fullPage: true })
+      if (width === 1440 || width === 390 || width === 280) await page.screenshot({ path: `qa/production-${route}-${width}.png`, fullPage: true })
+      const introAction = page.locator('.inner-intro-action')
+      if (route !== 'privacy') {
+        check(await introAction.count() === 1, `${route} ${width}: intro action missing`)
+        const target = await introAction.getAttribute('href')
+        await introAction.click()
+        check(new URL(page.url()).hash === target, `${route} ${width}: intro action did not reach ${target}`)
+      }
       if (width <= 768) {
         await page.getByRole('button', { name: 'Open menu' }).click()
         check(await page.getByRole('button', { name: 'Close menu' }).getAttribute('aria-expanded') === 'true', `${route} ${width}: mobile menu failed to open`)
