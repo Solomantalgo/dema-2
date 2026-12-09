@@ -48,7 +48,7 @@ for (const width of [1440, 1024, 768, 390, 320, 280]) {
   check(await brand.count() === 1, `${width}: header brand link missing`)
   check(await brand.getAttribute('href') === '#top', `${width}: header brand destination changed`)
   check(await brand.getAttribute('aria-label') === 'Dema Language Solutions, home', `${width}: header brand accessible name changed`)
-  check(await brand.locator('img').getAttribute('src') === '/assets/logo.png', `${width}: header uses a different logo`)
+  check(await brand.locator('img').getAttribute('src') === '/assets/dema-mark.png', `${width}: header uses a different logo`)
   check(JSON.stringify(await brand.locator('.brand-wordmark span').allTextContents()) === JSON.stringify(['Language', 'Solutions']), `${width}: header wordmark is not two lines`)
   check(await page.locator('.footer .brand-header').count() === 0, `${width}: footer brand was changed to the header tab`)
   const brandLayout = await page.evaluate(() => {

@@ -54,6 +54,14 @@ try {
       }
       if (route === 'events') {
         check(await page.locator('.ev-stage').count() === 1, `${route} ${width}: homepage slideshow is missing`)
+        const showcase = await page.evaluate(() => {
+          const stage = document.querySelector('.ev-page-showcase .ev-stage')?.getBoundingClientRect()
+          const content = document.querySelector('.ev-page-showcase .ev-slide.is-active .ev-content')?.getBoundingClientRect()
+          const index = document.querySelector('.ev-page-showcase .ev-thumbs')?.getBoundingClientRect()
+          return { stageWidth: stage?.width, contentBottom: content?.bottom, indexTop: index?.top }
+        })
+        check(Math.abs((showcase.stageWidth ?? 0) - width) < 1, `${route} ${width}: photo does not fill the width`)
+        check((showcase.contentBottom ?? Infinity) < (showcase.indexTop ?? 0), `${route} ${width}: slide text overlaps the event index`)
         check(await page.locator('.ev-slide.is-active h3').textContent() === 'Language use in multilingual primary classrooms in Uganda', `${route} ${width}: first slide is missing`)
         await page.getByRole('button', { name: 'Next event' }).click()
         await page.waitForFunction(() => document.querySelector('.ev-slide.is-active h3')?.textContent === 'Translating health messages into Luganda for rural communities')
