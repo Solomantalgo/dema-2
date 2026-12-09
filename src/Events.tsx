@@ -11,7 +11,7 @@ export const events: EventItem[] = [
 
 const DELAY = 6500
 
-export default function Events() {
+export default function Events({ page = false }: { page?: boolean }) {
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(true)
   const touch = useRef<number | null>(null)
@@ -26,13 +26,13 @@ export default function Events() {
   }, [index, playing, go])
 
   return (
-    <section id="events" className="section ev-section">
+    <section id={page ? 'event-showcase' : 'events'} className={page ? 'section ev-section ev-page-showcase' : 'section ev-section'}>
       <div className="container">
         <div className="ev-head">
           <div>
             <span className="eyebrow">Events</span>
-            <h2>What we're working on</h2>
-            <p>Upcoming and recent student defences we supervise in the area of languages, plus other news from our work.</p>
+            {page ? <h1>Language conversations in focus</h1> : <h2>What we're working on</h2>}
+            <p>{page ? 'Explore the sample entries below while Dema prepares verified event details.' : 'Upcoming and recent student defences we supervise in the area of languages, plus other news from our work.'}</p>
           </div>
           <div className="ev-controls">
             <button aria-label="Previous event" onClick={() => go(index - 1)}><ChevronLeft size={20} /></button>

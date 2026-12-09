@@ -25,10 +25,12 @@ try {
       await page.locator('img[loading="lazy"]').evaluateAll(images => images.forEach(image => { image.loading = 'eager' }))
       await page.waitForFunction(() => [...document.images].every(image => image.complete))
       await page.waitForFunction(route => route === 'privacy' || document.querySelector(`.nav-track a[href="/${route}/"]`)?.classList.contains('is-active'), route)
+      if (width > 900) await page.locator('.nav-track').waitFor({ state: 'visible' })
       await page.evaluate(() => document.fonts.ready)
       if (width === 1440 || width === 390 || width === 280) await page.screenshot({ path: `qa/production-${route}-${width}.png`, fullPage: true })
+      if (route === 'events' && (width === 1440 || width === 390 || width === 280)) await page.locator('.ev-page-showcase').screenshot({ path: `qa/production-events-showcase-${width}.png` })
       const introAction = page.locator('.inner-intro-action')
-      if (route !== 'privacy' && route !== 'team') {
+      if (route !== 'privacy' && route !== 'team' && route !== 'events') {
         check(await introAction.count() === 1, `${route} ${width}: intro action missing`)
         const target = await introAction.getAttribute('href')
         await introAction.click()
@@ -51,6 +53,19 @@ try {
         check(!(await page.locator('.team-page-hero').innerText()).includes('Winnie'), `${route} ${width}: removed team member is visible`)
       }
       if (route === 'events') {
+        check(await page.locator('.ev-stage').count() === 1, `${route} ${width}: homepage slideshow is missing`)
+        check(await page.locator('.ev-slide.is-active h3').textContent() === 'Language use in multilingual primary classrooms in Uganda', `${route} ${width}: first slide is missing`)
+        await page.getByRole('button', { name: 'Next event' }).click()
+        await page.waitForFunction(() => document.querySelector('.ev-slide.is-active h3')?.textContent === 'Translating health messages into Luganda for rural communities')
+        check(await page.locator('.ev-slide.is-active h3').textContent() === 'Translating health messages into Luganda for rural communities', `${route} ${width}: next slide failed`)
+        await page.getByRole('button', { name: 'Previous event' }).click()
+        await page.waitForFunction(() => document.querySelector('.ev-slide.is-active h3')?.textContent === 'Language use in multilingual primary classrooms in Uganda')
+        check(await page.locator('.ev-slide.is-active h3').textContent() === 'Language use in multilingual primary classrooms in Uganda', `${route} ${width}: previous slide failed`)
+        await page.getByRole('button', { name: 'Pause slideshow' }).click()
+        check(await page.getByRole('button', { name: 'Play slideshow' }).count() === 1, `${route} ${width}: pause state failed`)
+        await page.getByRole('button', { name: 'Show event 3' }).click()
+        await page.waitForFunction(() => document.querySelector('.ev-slide.is-active h3')?.textContent === 'Terminology development in Ugandan local languages')
+        check(await page.locator('.ev-slide.is-active h3').textContent() === 'Terminology development in Ugandan local languages', `${route} ${width}: slide selection failed`)
         check(await page.locator('.events-page-card').count() === 3, `${route} ${width}: sample event entries missing`)
         check((await page.locator('.events-page-note').innerText()).includes('Sample entries'), `${route} ${width}: sample notice missing`)
       }
