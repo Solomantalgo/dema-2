@@ -52,3 +52,9 @@
 .footer .brand.brand-lockup { background: transparent; padding: 0; }
 @media (max-width: 780px) { .brand-lockup .brand-mark { width: 62px; } .brand-lockup .brand-mark img { width: 58px !important; height: 46px !important; } .brand-lockup .brand-wordmark { height: 48px; max-width: 140px; font-size: .74rem; padding: 6px 10px; } .site-header .brand-header.brand-lockup { height: 52px; } }
 @media (max-width: 300px) { .site-header .brand-header.brand-lockup { max-width: 192px; } .site-header .brand-header.brand-lockup .brand-mark { width: 54px; } .site-header .brand-header.brand-lockup .brand-mark img { width: 50px !important; } .site-header .brand-header.brand-lockup .brand-wordmark { font-size: .69rem; padding-inline: 7px; } }
+
+/* The header name is one readable line; the footer keeps its separate brand treatment. */
+.site-header .brand-header.brand-lockup .brand-wordmark { flex: none; flex-direction: row; align-items: center; justify-content: center; width: auto; max-width: none; height: 52px; padding: 0 14px; white-space: nowrap; font-size: .82rem; line-height: 1; letter-spacing: -.025em; text-transform: none; }
+@media (max-width: 780px) { .site-header .brand-header.brand-lockup .brand-wordmark { height: 44px; padding-inline: 9px; font-size: .69rem; } }
+@media (max-width: 360px) { .site-header .brand-header.brand-lockup .brand-wordmark { height: 42px; padding-inline: 7px; font-size: .65rem; } }
+@media (max-width: 300px) { .site-header .brand-header.brand-lockup { max-width: none; } .site-header .brand-header.brand-lockup .brand-mark { width: 42px; } .site-header .brand-header.brand-lockup .brand-mark img { width: 40px !important; height: 38px !important; } .site-header .brand-header.brand-lockup .brand-wordmark { height: 40px; padding-inline: 5px; font-size: .62rem; letter-spacing: -.05em; } }

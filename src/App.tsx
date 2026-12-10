@@ -28,7 +28,7 @@ function Picture({ name, alt, className = '', eager = false }: { name: string; a
 }
 
 function Brand({ header = false, inner = false }: { header?: boolean; inner?: boolean }) {
-  return <a className={header ? 'brand brand-header brand-lockup' : 'brand brand-lockup'} href={inner ? '/' : '#top'} aria-label="Dema Language Solutions, home"><span className="brand-mark"><img src="/assets/dema-mark.png" alt="" width="150" height="119" /></span><span className="brand-wordmark">{header ? <><span>Language</span><span>Solutions</span></> : 'Dema Language Solutions'}</span></a>
+  return <a className={header ? 'brand brand-header brand-lockup' : 'brand brand-lockup'} href={inner ? '/' : '#top'} aria-label="Dema Language Solutions, home"><span className="brand-mark"><img src="/assets/dema-mark.png" alt="" width="150" height="119" /></span><span className="brand-wordmark">{header ? 'DEMA LANGUAGE SOLUTIONS' : 'Dema Language Solutions'}</span></a>
 }
 
 export function Header({ inner = false }: { inner?: boolean }) {

@@ -49,7 +49,7 @@ for (const width of [1440, 1024, 768, 390, 320, 280]) {
   check(await brand.getAttribute('href') === '#top', `${width}: header brand destination changed`)
   check(await brand.getAttribute('aria-label') === 'Dema Language Solutions, home', `${width}: header brand accessible name changed`)
   check(await brand.locator('img').getAttribute('src') === '/assets/dema-mark.png', `${width}: header uses a different logo`)
-  check(JSON.stringify(await brand.locator('.brand-wordmark span').allTextContents()) === JSON.stringify(['Language', 'Solutions']), `${width}: header wordmark is not two lines`)
+  check(await brand.locator('.brand-wordmark').textContent() === 'DEMA LANGUAGE SOLUTIONS', `${width}: header wordmark is not the full name on one line`)
   check(await page.locator('.footer .brand-header').count() === 0, `${width}: footer brand was changed to the header tab`)
   const brandLayout = await page.evaluate(() => {
     const brand = document.querySelector('.brand-header')
@@ -59,9 +59,9 @@ for (const width of [1440, 1024, 768, 390, 320, 280]) {
     const b = brand.getBoundingClientRect(), m = mark.getBoundingClientRect(), p = panel.getBoundingClientRect(), n = neighbor.getBoundingClientRect()
     const style = getComputedStyle(panel)
     const header = document.querySelector('.site-header')
-    return { brandLeft: b.left, brandRight: b.right, neighborLeft: n.left, markWithinBrand: m.left >= b.left && m.right <= p.left && m.top >= b.top && m.bottom <= b.bottom, panelWithinBrand: p.right <= b.right, panelColor: style.color, panelBackground: style.backgroundColor, markBorder: getComputedStyle(brand.querySelector('.brand-mark')).borderRightWidth, baseline: getComputedStyle(panel, '::after').content, divider: getComputedStyle(header).borderBottomWidth, headerHeight: header.getBoundingClientRect().height, pageWidth: innerWidth }
+    return { brandLeft: b.left, brandRight: b.right, neighborLeft: n.left, markWithinBrand: m.left >= b.left && m.right <= p.left && m.top >= b.top && m.bottom <= b.bottom, panelWithinBrand: p.right <= b.right, panelNoWrap: style.whiteSpace === 'nowrap' && panel.scrollWidth <= panel.clientWidth, panelColor: style.color, panelBackground: style.backgroundColor, markBorder: getComputedStyle(brand.querySelector('.brand-mark')).borderRightWidth, baseline: getComputedStyle(panel, '::after').content, divider: getComputedStyle(header).borderBottomWidth, headerHeight: header.getBoundingClientRect().height, pageWidth: innerWidth }
   })
-  check(brandLayout.brandLeft >= 0 && brandLayout.brandRight <= brandLayout.pageWidth && brandLayout.brandRight + 8 <= brandLayout.neighborLeft && brandLayout.markWithinBrand && brandLayout.panelWithinBrand, `${width}: header brand collision or clipped logo ${JSON.stringify(brandLayout)}`)
+  check(brandLayout.brandLeft >= 0 && brandLayout.brandRight <= brandLayout.pageWidth && brandLayout.brandRight + 8 <= brandLayout.neighborLeft && brandLayout.markWithinBrand && brandLayout.panelWithinBrand && brandLayout.panelNoWrap, `${width}: header brand collision or clipped logo ${JSON.stringify(brandLayout)}`)
   check(brandLayout.panelColor === 'rgb(255, 255, 255)' && brandLayout.panelBackground === 'rgb(45, 12, 86)', `${width}: header wordmark contrast changed`)
   check(brandLayout.markBorder === '0px' && brandLayout.baseline === 'none' && brandLayout.divider === '0px', `${width}: old header tile, baseline, or divider remains`)
   await page.screenshot({ path: `qa/header-${width}.png`, clip: { x: 0, y: 0, width, height: 170 } })
@@ -156,6 +156,7 @@ for (const width of [1440, 1024, 768, 390, 320, 280]) {
     await link.click()
     check(new URL(page.url()).hash === '#find-service', `${width}: ${label} did not navigate`)
     check(await page.getByRole('heading', { name: result }).isVisible(), `${width}: ${label} did not update finder`)
+    await page.waitForFunction(() => document.activeElement?.classList.contains('finder-option'))
     check(await page.locator('#find-service .finder-option.selected').evaluate(el => document.activeElement === el), `${width}: ${label} did not move focus to finder`)
     await checkOverflow(page, `${width} after ${label}`)
   }
