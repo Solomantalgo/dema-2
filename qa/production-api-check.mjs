@@ -37,7 +37,21 @@ try {
   if (success.status !== 200 || (await success.json()).delivered !== true) throw new Error(`Explicit delivery failed: ${success.status}`)
   const foreign = await fetch(`${base}/api/enquiry`, { method: 'POST', headers: { Origin: 'https://foreign.example', 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
   if (foreign.status !== 403) throw new Error(`Foreign origin was accepted: ${foreign.status}`)
-  console.log('Production API: validation, queued response rejection, explicit delivery and origin checks passed.')
+  const original = { NODE_ENV: process.env.NODE_ENV, VERCEL: process.env.VERCEL, PUBLIC_ORIGIN: process.env.PUBLIC_ORIGIN, MAKE_WEBHOOK_URL: process.env.MAKE_WEBHOOK_URL }
+  process.env.NODE_ENV = 'test'
+  process.env.VERCEL = '1'
+  delete process.env.PUBLIC_ORIGIN
+  process.env.MAKE_WEBHOOK_URL = `http://127.0.0.1:${mockPort}/hook`
+  try {
+    const { default: vercelHandler } = await import('../api/enquiry.mjs')
+    let result = ''
+    const res = { writeHead(status) { this.status = status }, end(body) { result = body } }
+    await vercelHandler({ method: 'POST', headers: { origin: 'https://dema.example', host: 'dema.example' }, body: form, socket: { remoteAddress: '127.0.0.2' } }, res)
+    if (res.status !== 200 || JSON.parse(result).delivered !== true) throw new Error(`Vercel parsed-body request failed: ${res.status}`)
+  } finally {
+    for (const [key, value] of Object.entries(original)) if (value === undefined) delete process.env[key]; else process.env[key] = value
+  }
+  console.log('Production API: validation, queued response rejection, explicit delivery, origin and Vercel handler checks passed.')
 } finally {
   child.kill()
   mock.close()

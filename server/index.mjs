@@ -1,11 +1,10 @@
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { resolve, extname, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const root = resolve(import.meta.dirname, '../dist')
 const port = Number(process.env.PORT || 5190)
-const webhook = process.env.MAKE_WEBHOOK_URL
-const allowedOrigin = process.env.PUBLIC_ORIGIN
 const trustProxy = process.env.TRUST_PROXY === 'true'
 const attempts = new Map()
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' }
@@ -52,11 +51,12 @@ function validate(data) {
 }
 
 async function enquiry(req, res) {
+  const webhook = process.env.MAKE_WEBHOOK_URL
   if (!webhook) return respond(res, 503, { error: 'Online enquiries are unavailable right now. Please email Dema directly.' })
   const localTestHook = process.env.NODE_ENV === 'test' && /^http:\/\/127\.0\.0\.1:\d+\//.test(webhook)
   if (!webhook.startsWith('https://') && !localTestHook) return respond(res, 503, { error: 'Online enquiries are not configured. Please email Dema directly.' })
   const origin = req.headers.origin
-  const expected = allowedOrigin || `http://${req.headers.host}`
+  const expected = process.env.PUBLIC_ORIGIN || `${process.env.VERCEL ? 'https' : 'http'}://${req.headers.host}`
   if (!origin || origin !== expected) return respond(res, 403, { error: 'Request origin was not accepted.' })
   const ip = trustProxy ? String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() : req.socket.remoteAddress
   const now = Date.now()
@@ -65,7 +65,9 @@ async function enquiry(req, res) {
   recent.push(now); attempts.set(ip, recent)
   if (attempts.size > 10000) for (const [key, value] of attempts) if (value.every(time => now - time > 600_000)) attempts.delete(key)
   let raw = ''
-  for await (const chunk of req) { raw += chunk; if (raw.length > 12000) return respond(res, 413, { error: 'Enquiry is too long.' }) }
+  if (req.body !== undefined) raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body)
+  else for await (const chunk of req) { raw += chunk; if (raw.length > 12000) return respond(res, 413, { error: 'Enquiry is too long.' }) }
+  if (raw.length > 12000) return respond(res, 413, { error: 'Enquiry is too long.' })
   let data
   try { data = JSON.parse(raw) } catch { return respond(res, 400, { error: 'Please check the enquiry and try again.' }) }
   const fields = validate(data)
@@ -79,6 +81,11 @@ async function enquiry(req, res) {
   } catch {
     return respond(res, 502, { error: 'We could not confirm delivery. Please try again or email Dema directly.' })
   }
+}
+
+export function handleEnquiry(req, res) {
+  if (req.method !== 'POST') return respond(res, 405, { error: 'Method not allowed.' })
+  return enquiry(req, res)
 }
 
 async function staticFile(req, res) {
@@ -99,11 +106,10 @@ async function staticFile(req, res) {
   } catch { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Page not found') }
 }
 
-createServer((req, res) => {
-  if (req.url?.startsWith('/api/enquiry')) {
-    if (req.method !== 'POST') return respond(res, 405, { error: 'Method not allowed.' })
-    return enquiry(req, res)
-  }
-  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end() }
-  return staticFile(req, res)
-}).listen(port, () => { process.stdout.write(`Dema site ready on port ${port}\n`) })
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  createServer((req, res) => {
+    if (req.url?.startsWith('/api/enquiry')) return handleEnquiry(req, res)
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end() }
+    return staticFile(req, res)
+  }).listen(port, () => { process.stdout.write(`Dema site ready on port ${port}\n`) })
+}
