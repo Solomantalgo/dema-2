@@ -1,0 +1,50 @@
+name: Deploy to CPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build production site
+        run: npm run build
+
+      - name: Create server-side Make configuration
+        env:
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
+        run: |
+          test -n "$MAKE_WEBHOOK_URL"
+          php -r '$u=getenv("MAKE_WEBHOOK_URL"); file_put_contents("dist/api/config.local.php", "<?php\\nreturn " . var_export($u, true) . ";\\n");'
+
+      - name: Deploy build over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.CPANEL_FTPS_HOST }}
+          username: ${{ secrets.CPANEL_FTPS_USER }}
+          password: ${{ secrets.CPANEL_FTPS_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: dist/
+          server-dir: ${{ secrets.CPANEL_FTPS_SERVER_DIR }}
