@@ -8,6 +8,7 @@ const mock = createServer(async (req, res) => {
   const payload = JSON.parse(body)
   if (payload.destination !== 'info@demalanguages.com' || payload.service !== 'Translation') throw new Error('Forwarded enquiry lost fields')
   if (!payload.emailHtml.includes('&lt;img src=x&gt;') || payload.emailHtml.includes('<img src=x>')) throw new Error('Email body did not escape visitor content')
+  if (!payload.emailHtml.includes('background:#2d0c56') || !payload.emailHtml.includes('background:#c91f2e') || !payload.emailHtml.includes('Enquiry details')) throw new Error('Branded enquiry email is missing')
   res.writeHead(200, { 'Content-Type': 'application/json' })
   res.end(JSON.stringify(delivered ? { delivered: true } : { accepted: true }))
 })

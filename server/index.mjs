@@ -17,14 +17,17 @@ const escapeHtml = value => value.replace(/[&<>"']/g, character => ({ '&': '&amp
 function enquiryEmail(fields, submittedAt) {
   const rows = [
     ['Name', fields.name], ['Organisation', fields.organisation], ['Email', fields.email],
-    ['Phone', fields.phone], ['Service', fields.service], ['Source language', fields.sourceLanguage],
+    ['Phone', fields.phone], ['Source language', fields.sourceLanguage],
     ['Target language', fields.targetLanguage], ['Timing', fields.timing],
     ['Event format or location', fields.eventFormat], ['Recording length', fields.recordingLength],
     ['Website or app', fields.platform], ['Learning goal', fields.learningGoal],
-    ['Submitted at', submittedAt],
   ].filter(([, value]) => value)
   const details = escapeHtml(fields.details).replace(/\r?\n/g, '<br>')
-  return `<h2>New Dema website enquiry</h2><table>${rows.map(([label, value]) => `<tr><th align="left" valign="top" style="padding:4px 12px 4px 0">${label}</th><td style="padding:4px 0">${escapeHtml(value)}</td></tr>`).join('')}</table><h3>Project details</h3><p>${details}</p>`
+  const received = new Intl.DateTimeFormat('en-UG', {
+    dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Kampala',
+  }).format(new Date(submittedAt))
+  const detailRows = rows.map(([label, value], index) => `<tr><th scope="row" align="left" valign="top" style="width:38%;padding:12px 16px;color:#625867;font-size:13px;font-weight:600;line-height:1.45;${index % 2 ? 'background:#fff9f5;' : 'background:#ffffff;'}">${label}</th><td valign="top" style="padding:12px 16px;color:#231b27;font-size:14px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;${index % 2 ? 'background:#fff9f5;' : 'background:#ffffff;'}">${escapeHtml(value)}</td></tr>`).join('')
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New Dema website enquiry</title></head><body style="margin:0;padding:0;background:#f2eaf7;color:#231b27;font-family:Arial,Helvetica,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2eaf7"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#fff9f5;border:1px solid #e5d9ea;border-radius:16px;overflow:hidden"><tr><td style="background:#2d0c56;padding:25px 28px 22px"><p style="margin:0 0 12px;color:#ffbdac;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase">Dema Language Solutions</p><h1 style="margin:0;color:#ffffff;font-size:27px;line-height:1.25;letter-spacing:-.6px">A new enquiry has arrived.</h1></td></tr><tr><td height="4" style="height:4px;background:#c91f2e;font-size:1px;line-height:1px">&nbsp;</td></tr><tr><td style="padding:27px 28px 10px"><p style="margin:0 0 9px;color:#625867;font-size:13px;line-height:1.5">Received ${escapeHtml(received)} EAT · Website request</p><p style="margin:0 0 20px"><span style="display:inline-block;border-radius:999px;background:#fbe7df;padding:9px 15px;color:#2d0c56;font-size:14px;font-weight:700">${escapeHtml(fields.service)}</span></p><h2 style="margin:0 0 13px;color:#2d0c56;font-size:18px;line-height:1.35">Enquiry details</h2><table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e9ddeb;border-radius:10px;border-collapse:separate;border-spacing:0;overflow:hidden">${detailRows}</table></td></tr><tr><td style="padding:13px 28px 28px"><h2 style="margin:0 0 12px;color:#2d0c56;font-size:18px;line-height:1.35">Project details</h2><p style="margin:0;padding:17px 19px;border-left:4px solid #c91f2e;border-radius:0 8px 8px 0;background:#ffffff;color:#231b27;font-size:14px;line-height:1.65;overflow-wrap:anywhere">${details}</p></td></tr><tr><td style="padding:17px 28px;background:#f2eaf7;color:#625867;font-size:12px;line-height:1.55">Sent from the Dema Language Solutions website enquiry form. Reply using the visitor's email or phone above.<br><span style="color:#2d0c56;font-weight:700">DEMA LANGUAGE SOLUTIONS</span></td></tr></table></td></tr></table></body></html>`
 }
 
 function validate(data) {
