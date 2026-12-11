@@ -7,6 +7,7 @@ const mock = createServer(async (req, res) => {
   for await (const chunk of req) body += chunk
   const payload = JSON.parse(body)
   if (payload.destination !== 'info@demalanguages.com' || payload.service !== 'Translation') throw new Error('Forwarded enquiry lost fields')
+  if (!payload.emailHtml.includes('&lt;img src=x&gt;') || payload.emailHtml.includes('<img src=x>')) throw new Error('Email body did not escape visitor content')
   res.writeHead(200, { 'Content-Type': 'application/json' })
   res.end(JSON.stringify(delivered ? { delivered: true } : { accepted: true }))
 })
@@ -24,7 +25,7 @@ try {
     try { const r = await fetch(base); if (r.ok) break } catch { /* waiting for server */ }
     await new Promise(resolve => setTimeout(resolve, 100))
   }
-  const form = { name: 'QA Visitor', email: 'qa@example.test', phone: '', service: 'Translation', sourceLanguage: 'English', targetLanguage: 'Luganda', details: 'A short public information document for community readers.', startedAt: Date.now() - 5000, website: '' }
+  const form = { name: 'QA Visitor', email: 'qa@example.test', phone: '', service: 'Translation', sourceLanguage: 'English', targetLanguage: 'Luganda', details: 'A short public information document for community readers. <img src=x>', startedAt: Date.now() - 5000, website: '' }
   const submit = data => fetch(`${base}/api/enquiry`, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
   const invalid = await submit({ ...form, email: '', phone: '' })
   if (invalid.status !== 400) throw new Error(`Expected validation 400, got ${invalid.status}`)

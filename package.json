@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview --host 0.0.0.0",
-    "start": "node server/index.mjs",
+    "start": "node --env-file-if-exists=.env.local server/index.mjs",
     "test": "vitest run"
   },
   "dependencies": {

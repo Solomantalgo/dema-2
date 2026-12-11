@@ -12,6 +12,20 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 const routeNames = new Set(['services', 'languages', 'about', 'team', 'events', 'contact', 'privacy'])
 const respond = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)) }
 const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max + 1) : ''
+const escapeHtml = value => value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character])
+
+function enquiryEmail(fields, submittedAt) {
+  const rows = [
+    ['Name', fields.name], ['Organisation', fields.organisation], ['Email', fields.email],
+    ['Phone', fields.phone], ['Service', fields.service], ['Source language', fields.sourceLanguage],
+    ['Target language', fields.targetLanguage], ['Timing', fields.timing],
+    ['Event format or location', fields.eventFormat], ['Recording length', fields.recordingLength],
+    ['Website or app', fields.platform], ['Learning goal', fields.learningGoal],
+    ['Submitted at', submittedAt],
+  ].filter(([, value]) => value)
+  const details = escapeHtml(fields.details).replace(/\r?\n/g, '<br>')
+  return `<h2>New Dema website enquiry</h2><table>${rows.map(([label, value]) => `<tr><th align="left" valign="top" style="padding:4px 12px 4px 0">${label}</th><td style="padding:4px 0">${escapeHtml(value)}</td></tr>`).join('')}</table><h3>Project details</h3><p>${details}</p>`
+}
 
 function validate(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null
@@ -54,7 +68,8 @@ async function enquiry(req, res) {
   const fields = validate(data)
   if (!fields) return respond(res, 400, { error: 'Please provide a name, contact method, service and project details.' })
   try {
-    const response = await fetch(webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...fields, submittedAt: new Date().toISOString(), destination: 'info@demalanguages.com' }), signal: AbortSignal.timeout(15000) })
+    const submittedAt = new Date().toISOString()
+    const response = await fetch(webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...fields, submittedAt, destination: 'info@demalanguages.com', emailHtml: enquiryEmail(fields, submittedAt) }), signal: AbortSignal.timeout(15000) })
     const result = await response.json().catch(() => null)
     if (!response.ok || result?.delivered !== true) return respond(res, 502, { error: 'We could not confirm delivery. Please try again or email Dema directly.' })
     return respond(res, 200, { delivered: true })
