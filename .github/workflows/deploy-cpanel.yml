@@ -1,10 +1,17 @@
 name: Deploy to CPanel
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: cpanel-production
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
