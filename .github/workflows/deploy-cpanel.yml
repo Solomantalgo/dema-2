@@ -47,7 +47,7 @@ jobs:
           protocol: ftps
           port: 21
           local-dir: dist/
-          server-dir: /
+          server-dir: /home/demalanguages/public_html/
           dangerous-clean-slate: true
 
       - name: Verify deployed FTP roots
