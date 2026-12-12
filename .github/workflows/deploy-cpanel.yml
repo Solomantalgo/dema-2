@@ -1,8 +1,6 @@
 name: Deploy to CPanel
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -36,7 +34,9 @@ jobs:
           MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
         run: |
           test -n "$MAKE_WEBHOOK_URL"
-          php -r '$u=getenv("MAKE_WEBHOOK_URL"); file_put_contents("dist/api/config.local.php", "<?php\\nreturn " . var_export($u, true) . ";\\n");'
+          php -r '$u=getenv("MAKE_WEBHOOK_URL"); file_put_contents("dist/api/config.local.php", "<?php return " . var_export($u, true) . ";");'
+          php -l dist/api/config.local.php
+          php -l dist/api/enquiry.php
 
       - name: Deploy build over FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -48,5 +48,10 @@ jobs:
           port: 21
           local-dir: dist/
           server-dir: /
-          dangerous-clean-slate: true
+          dangerous-clean-slate: false
+
+      - name: Verify build reached the live document root
+        run: |
+          curl --fail --silent --show-error --location --max-time 20 --header 'Cache-Control: no-cache' "https://demalanguages.com/index.html?deploy=${GITHUB_SHA}" | cmp - dist/index.html
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 20 https://demalanguages.com/api/enquiry)" = 405
 

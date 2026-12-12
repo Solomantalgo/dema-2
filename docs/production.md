@@ -20,7 +20,7 @@ The project is `kisense-solomons-projects/dema-2`. `vercel.json` points to `dist
 
 The endpoint validates and size-limits fields, rejects a honeypot and foreign origins, and requires explicit Make success. It also has a per-process rate limit. Vercel's published firewall rule **Limit website enquiries** supplies a shared edge limit: five requests per ten minutes per IP to the exact `/api/enquiry` path. Keep this rule enabled. File uploads are unavailable. Avoid retaining personal details in logs and review Make execution-data retention with the owner.
 
-Deployment: run `npm run build`, `npm test`, and the API check; deploy with `vercel --prod --yes` or push the reviewed main branch if Git integration is active; inspect the production URL and submit a synthetic form enquiry. The Vercel preview URL may require team authentication. Roll back through Vercel's prior deployment if needed. `demalanguages.com` is **not** currently attached to this Vercel project. Do not change its DNS or replace the existing site until the owner reviews the content, privacy notice, inbox delivery, and domain migration.
+Deployment: run `npm run build`, `npm test`, and the API check; deploy with `vercel --prod --yes` or push the reviewed main branch if Git integration is active; inspect the production URL and submit a synthetic form enquiry. The Vercel preview URL may require team authentication. Roll back through Vercel's prior deployment if needed. `demalanguages.com` is not attached to this Vercel project; it now serves the React build from cPanel after the owner's 2026-12-12 request. Continue the content, privacy, and inbox reviews.
 
 ## CPanel deployment
 
@@ -43,12 +43,18 @@ Prepared CPanel values:
 
 - FTP host: `ftp.demalanguages.com`
 - FTP login: `github-deploy@demalanguages.com`
-- FTP account root: `/`
+- FTP account root: `/` from the FTP user's view. **The current `github-deploy` account is scoped to the wrong physical directory** (`/home/demalanguages/home/demalanguages/public_html`), so its `/` is not the live site. The live document root is `/home/demalanguages/public_html`.
 - FTPS port: `21`
+
+On December 12, 2026, the latest build was promoted from the nested FTP directory into the live document root through cPanel File Manager. The previous WordPress files were moved intact to `/home/demalanguages/wordpress-backups/wordpress-pre-react-2026-12-12`; `.well-known` was restored to the live root for certificate renewal. The domain now serves the React site. A synthetic enquiry through `https://demalanguages.com/api/enquiry` returned explicit `{ "delivered": true }`. Inbox receipt for this cPanel test should still be checked by the owner.
+
+**Before the next automated release:** replace the GitHub FTP credential with an FTP account whose directory is exactly `public_html` relative to `/home/demalanguages` (not an absolute path typed into cPanel's prefixed Directory field). Update `CPANEL_FTPS_USER` and `CPANEL_FTPS_PASSWORD` together. Automatic push deployment is paused until that path is fixed; the workflow is manual only. It now disables `dangerous-clean-slate` and compares the deployed `index.html` with the build, so a wrong-root upload fails visibly. Keep `.well-known` in the live root. Do not put a webhook URL into Git or client assets.
+
+Rollback: in cPanel File Manager, move the React files out of `/home/demalanguages/public_html`, then move the archived WordPress files back from the backup folder. Keep the WordPress database in place. Recheck the domain and PHP version after restoration.
 
 The Make scenario must remain a custom webhook → filter requiring `emailHtml` → Gmail send → explicit JSON `{ "delivered": true }` response. The PHP endpoint rejects queue-only or missing Make success responses.
 
-The CPanel account must permit SSH, remote `rsync`, PHP, and outbound HTTPS/cURL. Confirm and enable those features in CPanel before the first deployment. Once the secrets are configured, pushing to `main` or running the workflow manually deploys the site.
+The CPanel account needs PHP and outbound HTTPS/cURL for enquiries. After the FTP account path and GitHub secrets are corrected, run the workflow manually and confirm its live-site verification step. Restore the `push` trigger only after that succeeds.
 
 Add `PUBLIC_ORIGIN=https://demalanguages.com` through CPanel's PHP environment configuration if available. The PHP endpoint otherwise derives the origin from the live request host.
 
