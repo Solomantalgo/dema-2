@@ -65,3 +65,7 @@ jobs:
           curl --ssl-reqd --insecure --ftp-pasv --list-only \
             --user "$CPANEL_FTPS_USER:$CPANEL_FTPS_PASSWORD" \
             "ftp://${CPANEL_FTPS_HOST}:21/public_html/" 2>/dev/null | sort || true
+          echo "Configured absolute document root:"
+          curl --ssl-reqd --insecure --ftp-pasv --list-only \
+            --user "$CPANEL_FTPS_USER:$CPANEL_FTPS_PASSWORD" \
+            "ftp://${CPANEL_FTPS_HOST}:21/home/demalanguages/public_html/" 2>/dev/null | sort || true
