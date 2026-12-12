@@ -47,19 +47,15 @@ jobs:
 
       - name: Check FTPS configuration
         env:
-          CPANEL_FTPS_HOST: ${{ secrets.CPANEL_FTPS_HOST }}
-          CPANEL_FTPS_USER: ${{ secrets.CPANEL_FTPS_USER }}
           CPANEL_FTPS_PASSWORD: ${{ secrets.CPANEL_FTPS_PASSWORD }}
         run: |
-          test -n "$CPANEL_FTPS_HOST"
-          test -n "$CPANEL_FTPS_USER"
           test -n "$CPANEL_FTPS_PASSWORD"
 
       - name: Deploy build over FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.CPANEL_FTPS_HOST }}
-          username: ${{ secrets.CPANEL_FTPS_USER }}
+          server: ftp.demalanguages.com
+          username: github-live@demalanguages.com
           password: ${{ secrets.CPANEL_FTPS_PASSWORD }}
           protocol: ftps
           port: 21
