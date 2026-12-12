@@ -47,4 +47,5 @@ jobs:
           protocol: ftps
           port: 21
           local-dir: dist/
-          server-dir: ${{ secrets.CPANEL_FTPS_SERVER_DIR }}
+          server-dir: /
+          dangerous-clean-slate: true

@@ -37,14 +37,13 @@ Configure these encrypted GitHub Actions repository secrets before the workflow 
 | `CPANEL_FTPS_HOST` | CPanel FTP hostname, commonly the domain or server hostname |
 | `CPANEL_FTPS_USER` | CPanel FTP account username |
 | `CPANEL_FTPS_PASSWORD` | CPanel FTP account password |
-| `CPANEL_FTPS_SERVER_DIR` | FTP path for the public document root, for example `/public_html/` |
 | `MAKE_WEBHOOK_URL` | Make custom webhook URL; never commit it |
 
 Prepared CPanel values:
 
 - FTP host: `ftp.demalanguages.com`
 - FTP login: `github-deploy@demalanguages.com`
-- Server directory: `/public_html/`
+- FTP account root: `/`
 - FTPS port: `21`
 
 The Make scenario must remain a custom webhook → filter requiring `emailHtml` → Gmail send → explicit JSON `{ "delivered": true }` response. The PHP endpoint rejects queue-only or missing Make success responses.
