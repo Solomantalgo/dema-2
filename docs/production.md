@@ -31,10 +31,10 @@ The CPanel target uses static Vite output and a same-origin PHP enquiry endpoint
 | Item | Observed state |
 | --- | --- |
 | Source | `main`; `npm ci`, `npm test`, then `npm run build` produce `dist/` and prerendered route HTML. Commit `b957cdb` changes the displayed team name to **Dr. Deo Kawalya** on the homepage and Team page, the portrait alt text, and the Team page description. It was pushed and passed the build and six tests. |
-| Live frontend | The last verified cPanel frontend is the build uploaded from `5d3a97c`, manually promoted to the real document root. The later `b957cdb` name change is **not yet live**. Do not describe a Git push as a production deployment while the FTP root remains wrong. |
+| Live frontend | The last verified cPanel frontend is the build uploaded from `5d3a97c`, manually promoted to the real document root. The later `b957cdb` name change is **not yet live**. Do not describe a Git push as a production deployment until the workflow passes its live-file check. |
 | Runtime | Apache serves static HTML/assets from `/home/demalanguages/public_html`; PHP serves `/api/enquiry` through `public/api/enquiry.php`. No application restart is needed for static file or PHP file changes. |
-| Trigger | `.github/workflows/deploy-cpanel.yml` is `workflow_dispatch` only until the FTP account points to the real document root. It uses `SamKirkland/FTP-Deploy-Action@v4.3.5` over FTPS on port 21. |
-| Secrets and variables | GitHub secrets: `CPANEL_FTPS_HOST`, `CPANEL_FTPS_USER`, `CPANEL_FTPS_PASSWORD`, `MAKE_WEBHOOK_URL`. PHP may use `PUBLIC_ORIGIN`; otherwise it derives the live request origin. Record names only, never values. |
+| Trigger | `.github/workflows/deploy-cpanel.yml` runs on pushes to `main` and by `workflow_dispatch`, with a deployment concurrency queue. It uses `SamKirkland/FTP-Deploy-Action@v4.3.5` over FTPS on port 21. **Automatic uploads currently fail authentication; a push is not yet a live release.** |
+| Secrets and variables | GitHub secrets currently used by the workflow: `CPANEL_FTPS_PASSWORD` and `MAKE_WEBHOOK_URL`. The verified FTPS host and `github-live` username are explicit workflow inputs. PHP may use `PUBLIC_ORIGIN`; otherwise it derives the live request origin. Record names only, never values. |
 
 ### What failed and how it was resolved
 
@@ -44,6 +44,7 @@ The CPanel target uses static Vite output and a same-origin PHP enquiry endpoint
 | A direct GET to `/api/enquiry` returned 404. | `public/.htaccess` excluded that path from rewriting, but the handler exists at `api/enquiry.php`. | Added `RewriteRule ^api/enquiry/?$ api/enquiry.php [END]`. A GET then returned the handler's expected HTTP 405 JSON response. |
 | The first synthetic POST to `/api/enquiry` returned HTTP 500 with an empty body. | The GitHub Actions generator wrote literal `\\n` tokens in `api/config.local.php`, yielding invalid PHP. The cPanel editor confirmed the literal tokens. | Repaired the existing live config without exposing or replacing the webhook value. Changed the workflow to generate valid single-line PHP and lint both PHP files before upload. A second synthetic POST returned HTTP 200 and `{ "delivered": true }`. This confirms Make's explicit response after its Gmail step; receipt in both destination inboxes is still pending owner confirmation. |
 | A fresh headless Chrome screenshot run failed with `browserType.launch: spawn EPERM`. | This workspace blocked the browser process launch; it was not evidence of a layout defect. | Existing `qa/` captures remain the visual baseline. Public site HTML, routes, images in the interactive browser, and the enquiry endpoint were checked separately. Fresh live full-page captures remain pending in an environment that permits Chrome launch. |
+| After creating `github-live@demalanguages.com` with the correct `/home/demalanguages/public_html` path, push runs #10, #11 and #12 failed at the FTPS step with `FTPError: 530 Login authentication failed`; live verification was skipped. Tests, build, PHP lint and nonempty-secret checks passed. | GitHub reads repository secrets when a run is queued, so rerunning #10 could have reused old values. Fresh runs #11 and #12 still failed. Run #12 used the verified host and username directly, leaving a password mismatch or FTP-account issue unresolved. | The owner reset the `github-live` password in cPanel and updated GitHub's `CPANEL_FTPS_PASSWORD`. Start a **new** workflow run after that update and require the live `index.html` comparison and `/api/enquiry` 405 check to pass. Until then, the frontend remains at the earlier release. |
 
 The cPanel File Manager was used to inspect paths, archive and move files, and edit the live `.htaccess` and PHP config. GitHub Actions job logs established what the FTPS step actually uploaded. `Invoke-WebRequest` checked the public routes and the synthetic enquiry. The client repository and this runbook are the operational record; the separate shared Home Finds cPanel guide is a historical case study for a different runtime.
 
@@ -51,31 +52,29 @@ The cPanel File Manager was used to inspect paths, archive and move files, and e
 - `public/api/enquiry.php` validates enquiries, applies a small per-IP limit, and forwards them to Make.
 - `.github/workflows/deploy-cpanel.yml` builds and tests `main`, creates the secret Make configuration during deployment, and uploads `dist/` over FTPS.
 
-Configure these encrypted GitHub Actions repository secrets before the workflow can deploy:
+Keep these encrypted GitHub Actions repository secrets configured before the workflow can deploy:
 
 | Secret | Purpose |
 | --- | --- |
-| `CPANEL_FTPS_HOST` | CPanel FTP hostname, commonly the domain or server hostname |
-| `CPANEL_FTPS_USER` | CPanel FTP account username |
-| `CPANEL_FTPS_PASSWORD` | CPanel FTP account password |
+| `CPANEL_FTPS_PASSWORD` | Password for the `github-live` FTP account; must match the current cPanel value |
 | `MAKE_WEBHOOK_URL` | Make custom webhook URL; never commit it |
 
 Prepared CPanel values:
 
 - FTP host: `ftp.demalanguages.com`
-- FTP login: `github-deploy@demalanguages.com`
-- FTP account root: `/` from the FTP user's view. **The current `github-deploy` account is scoped to the wrong physical directory** (`/home/demalanguages/home/demalanguages/public_html`), so its `/` is not the live site. The live document root is `/home/demalanguages/public_html`.
+- FTP login used by the workflow: `github-live@demalanguages.com`
+- FTP account root: `/` from the new FTP user's view, mapped in cPanel to `/home/demalanguages/public_html`. The older `github-deploy` account remains scoped to the wrong physical directory (`/home/demalanguages/home/demalanguages/public_html`) and is not used by the workflow.
 - FTPS port: `21`
 
 On December 12, 2026, the latest build was promoted from the nested FTP directory into the live document root through cPanel File Manager. The previous WordPress files were moved intact to `/home/demalanguages/wordpress-backups/wordpress-pre-react-2026-12-12`; `.well-known` was restored to the live root for certificate renewal. The domain now serves the React site. A synthetic enquiry through `https://demalanguages.com/api/enquiry` returned explicit `{ "delivered": true }`. Inbox receipt for this cPanel test should still be checked by the owner.
 
-**Before the next automated release:** replace the GitHub FTP credential with an FTP account whose directory is exactly `public_html` relative to `/home/demalanguages` (not an absolute path typed into cPanel's prefixed Directory field). Update `CPANEL_FTPS_USER` and `CPANEL_FTPS_PASSWORD` together. Automatic push deployment is paused until that path is fixed; the workflow is manual only. It now disables `dangerous-clean-slate` and compares the deployed `index.html` with the build, so a wrong-root upload fails visibly. Keep `.well-known` in the live root. Do not put a webhook URL into Git or client assets.
+**Before the next successful automated release:** ensure the `github-live` password in cPanel exactly matches GitHub's `CPANEL_FTPS_PASSWORD`, then trigger a new run (not a rerun of one queued before a secret change). Require the live-file comparison to pass. The workflow disables `dangerous-clean-slate` and compares the deployed `index.html` with the build, so a wrong-root upload fails visibly. Keep `.well-known` in the live root. Do not put a webhook URL into Git or client assets.
 
 Rollback: in cPanel File Manager, move the React files out of `/home/demalanguages/public_html`, then move the archived WordPress files back from the backup folder. Keep the WordPress database in place. Recheck the domain and PHP version after restoration.
 
 The Make scenario must remain a custom webhook → filter requiring `emailHtml` → Gmail send → explicit JSON `{ "delivered": true }` response. The PHP endpoint rejects queue-only or missing Make success responses.
 
-The CPanel account needs PHP and outbound HTTPS/cURL for enquiries. After the FTP account path and GitHub secrets are corrected, run the workflow manually and confirm its live-site verification step. Restore the `push` trigger only after that succeeds.
+The CPanel account needs PHP and outbound HTTPS/cURL for enquiries. The `push` trigger is enabled, but the latest run failed FTPS authentication before upload. Once the password is synchronized, run a fresh workflow and confirm its live-site verification step before describing automatic production deployment as working.
 
 Add `PUBLIC_ORIGIN=https://demalanguages.com` through CPanel's PHP environment configuration if available. The PHP endpoint otherwise derives the origin from the live request host.
 
