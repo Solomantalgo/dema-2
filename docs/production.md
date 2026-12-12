@@ -26,6 +26,27 @@ Deployment: run `npm run build`, `npm test`, and the API check; deploy with `ver
 
 The CPanel target uses static Vite output and a same-origin PHP enquiry endpoint. This is required because CPanel is not currently using a Node.js application.
 
+### Current release state — December 12, 2026
+
+| Item | Observed state |
+| --- | --- |
+| Source | `main`; `npm ci`, `npm test`, then `npm run build` produce `dist/` and prerendered route HTML. Commit `b957cdb` changes the displayed team name to **Dr. Deo Kawalya** on the homepage and Team page, the portrait alt text, and the Team page description. It was pushed and passed the build and six tests. |
+| Live frontend | The last verified cPanel frontend is the build uploaded from `5d3a97c`, manually promoted to the real document root. The later `b957cdb` name change is **not yet live**. Do not describe a Git push as a production deployment while the FTP root remains wrong. |
+| Runtime | Apache serves static HTML/assets from `/home/demalanguages/public_html`; PHP serves `/api/enquiry` through `public/api/enquiry.php`. No application restart is needed for static file or PHP file changes. |
+| Trigger | `.github/workflows/deploy-cpanel.yml` is `workflow_dispatch` only until the FTP account points to the real document root. It uses `SamKirkland/FTP-Deploy-Action@v4.3.5` over FTPS on port 21. |
+| Secrets and variables | GitHub secrets: `CPANEL_FTPS_HOST`, `CPANEL_FTPS_USER`, `CPANEL_FTPS_PASSWORD`, `MAKE_WEBHOOK_URL`. PHP may use `PUBLIC_ORIGIN`; otherwise it derives the live request origin. Record names only, never values. |
+
+### What failed and how it was resolved
+
+| Attempt and observed result | Established cause | Fix and verification |
+| --- | --- | --- |
+| GitHub Actions run #9 reported a successful FTP upload, but `https://demalanguages.com/` still showed WordPress. The action uploaded to its FTP `/`; the live site did not change. | cPanel's FTP Accounts screen showed `github-deploy@demalanguages.com` rooted at `/home/demalanguages/home/demalanguages/public_html`. File Manager showed the React build there, while WordPress occupied `/home/demalanguages/public_html`. | File Manager moved the WordPress files into the dated backup directory and promoted the React build to the real document root. A subsequent uncached homepage request showed the new hero; the homepage and Services, Languages, About, Contact, and Privacy routes returned HTTP 200. DNS was unchanged. The FTP root itself is still wrong. |
+| A direct GET to `/api/enquiry` returned 404. | `public/.htaccess` excluded that path from rewriting, but the handler exists at `api/enquiry.php`. | Added `RewriteRule ^api/enquiry/?$ api/enquiry.php [END]`. A GET then returned the handler's expected HTTP 405 JSON response. |
+| The first synthetic POST to `/api/enquiry` returned HTTP 500 with an empty body. | The GitHub Actions generator wrote literal `\\n` tokens in `api/config.local.php`, yielding invalid PHP. The cPanel editor confirmed the literal tokens. | Repaired the existing live config without exposing or replacing the webhook value. Changed the workflow to generate valid single-line PHP and lint both PHP files before upload. A second synthetic POST returned HTTP 200 and `{ "delivered": true }`. This confirms Make's explicit response after its Gmail step; receipt in both destination inboxes is still pending owner confirmation. |
+| A fresh headless Chrome screenshot run failed with `browserType.launch: spawn EPERM`. | This workspace blocked the browser process launch; it was not evidence of a layout defect. | Existing `qa/` captures remain the visual baseline. Public site HTML, routes, images in the interactive browser, and the enquiry endpoint were checked separately. Fresh live full-page captures remain pending in an environment that permits Chrome launch. |
+
+The cPanel File Manager was used to inspect paths, archive and move files, and edit the live `.htaccess` and PHP config. GitHub Actions job logs established what the FTPS step actually uploaded. `Invoke-WebRequest` checked the public routes and the synthetic enquiry. The client repository and this runbook are the operational record; the separate shared Home Finds cPanel guide is a historical case study for a different runtime.
+
 - `public/.htaccess` provides clean directory routing and avoids PHP/API rewrite interception.
 - `public/api/enquiry.php` validates enquiries, applies a small per-IP limit, and forwards them to Make.
 - `.github/workflows/deploy-cpanel.yml` builds and tests `main`, creates the secret Make configuration during deployment, and uploads `dist/` over FTPS.
