@@ -11,7 +11,7 @@ try {
     for (const route of routes) {
       const page = await context.newPage()
       page.on('pageerror', error => issues.push(`${route} ${width}: page error ${error.message}`))
-      page.on('console', message => { if (message.type() === 'error' && !(route === 'contact' && message.text().includes('503 (Service Unavailable)'))) issues.push(`${route} ${width}: console error ${message.text()}`) })
+      page.on('console', message => { if (message.type() === 'error') issues.push(`${route} ${width}: console error ${message.text()}`) })
       const response = await page.goto(`http://127.0.0.1:5190/${route}/`, { waitUntil: 'networkidle' })
       check(response?.status() === 200, `${route} ${width}: response status ${response?.status()}`)
       check(await page.locator('h1').count() === 1, `${route} ${width}: expected one H1`)
@@ -94,9 +94,8 @@ try {
         await page.locator('[name="details"]').fill('We need interpretation for a community meeting in Kampala.')
         await page.locator('#quote-form button[type="submit"]').click()
         check((await page.locator('.form-feedback').innerText()).includes('email address or phone'), `${route} ${width}: contact method validation`)
-        await page.locator('[name="email"]').fill('qa@example.test')
-        await page.locator('#quote-form button[type="submit"]').click()
-        check((await page.locator('.form-feedback').innerText()).includes('unavailable'), `${route} ${width}: unconfigured Make error state`)
+        // Keep this browser layout sweep local and side-effect free. Server delivery
+        // outcomes are covered by production-api-check.mjs and release checks.
       }
       const layout = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, viewport: innerWidth, broken: [...document.images].filter(image => !image.naturalWidth).map(image => image.src) }))
       check(layout.scrollWidth <= width, `${route} ${width}: overflow ${layout.scrollWidth}`)
