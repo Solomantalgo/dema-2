@@ -49,3 +49,19 @@ jobs:
           local-dir: dist/
           server-dir: /
           dangerous-clean-slate: true
+
+      - name: Verify deployed FTP roots
+        env:
+          CPANEL_FTPS_HOST: ${{ secrets.CPANEL_FTPS_HOST }}
+          CPANEL_FTPS_USER: ${{ secrets.CPANEL_FTPS_USER }}
+          CPANEL_FTPS_PASSWORD: ${{ secrets.CPANEL_FTPS_PASSWORD }}
+        run: |
+          set -e
+          echo "FTP account root:"
+          curl --ssl-reqd --insecure --ftp-pasv --list-only \
+            --user "$CPANEL_FTPS_USER:$CPANEL_FTPS_PASSWORD" \
+            "ftp://${CPANEL_FTPS_HOST}:21/" | sort
+          echo "Absolute public_html candidate:"
+          curl --ssl-reqd --insecure --ftp-pasv --list-only \
+            --user "$CPANEL_FTPS_USER:$CPANEL_FTPS_PASSWORD" \
+            "ftp://${CPANEL_FTPS_HOST}:21/public_html/" 2>/dev/null | sort || true
