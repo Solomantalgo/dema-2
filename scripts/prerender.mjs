@@ -8,7 +8,7 @@ const pages = {
   services: { title: 'Language Services | Dema Language Solutions', description: 'Translation, interpretation, transcription, localization, editing and language teaching from Dema Language Solutions.' },
   languages: { title: 'Languages in Uganda | Dema Language Solutions', description: 'Search Dema’s published district, place and language list, then ask about the language needs of your project.' },
   about: { title: 'About Dema | Dema Language Solutions', description: 'Meet the people behind Dema Language Solutions and learn about its language consultancy work in Uganda.' },
-  team: { title: 'Our Team | Dema Language Solutions', description: 'Meet Dr. Kawalya Deo and Dr. Medadi Ssentanda at Dema Language Solutions.' },
+  team: { title: 'Our Team | Dema Language Solutions', description: 'Meet Dr. Deo Kawalya and Dr. Medadi Ssentanda at Dema Language Solutions.' },
   events: { title: 'Events | Dema Language Solutions', description: 'Browse sample language-related event entries while Dema prepares its verified events.' },
   contact: { title: 'Contact & Request a Quote | Dema Language Solutions', description: 'Tell Dema Language Solutions about your translation, interpretation or other language project.' },
   privacy: { title: 'Privacy Notice | Dema Language Solutions', description: 'Read how Dema Language Solutions handles enquiries submitted through this website.' },

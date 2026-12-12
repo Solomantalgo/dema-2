@@ -7,7 +7,7 @@ import Events, { events } from './Events'
 export type Page = 'services' | 'languages' | 'about' | 'team' | 'events' | 'contact' | 'privacy'
 const enquiry = (service: string) => `/contact/?service=${encodeURIComponent(service)}#quote-form`
 const team = [
-  { name: 'Dr. Kawalya Deo', image: 'kawalya' },
+  { name: 'Dr. Deo Kawalya', image: 'kawalya' },
   { name: 'Dr. Medadi Ssentanda', image: 'medadi' },
 ]
 
